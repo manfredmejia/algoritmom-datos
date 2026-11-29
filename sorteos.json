@@ -46,8 +46,23 @@
   },
   {
     "fecha": "2026-11-28",
+    "sorteo": "CAUCA",
+    "resultado": "1238"
+  },
+  {
+    "fecha": "2026-11-28",
+    "sorteo": "BOYACA",
+    "resultado": "6299"
+  },
+  {
+    "fecha": "2026-11-28",
     "sorteo": "Astro Sol",
     "resultado": "5654-LIBRA"
+  },
+  {
+    "fecha": "2026-11-28",
+    "sorteo": "Astro Luna",
+    "resultado": "4208-ACUARIO"
   },
   {
     "fecha": "2026-11-27",
