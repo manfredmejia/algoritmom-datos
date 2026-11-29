@@ -1,13 +1,33 @@
 [
   {
     "fecha": "2026-11-28",
+    "sorteo": "Sinuano Día",
+    "resultado": "0786"
+  },
+  {
+    "fecha": "2026-11-28",
+    "sorteo": "Paisita Noche",
+    "resultado": "8562"
+  },
+  {
+    "fecha": "2026-11-28",
     "sorteo": "Paisita Día",
     "resultado": "0554"
   },
   {
     "fecha": "2026-11-28",
+    "sorteo": "Dorado Tarde",
+    "resultado": "2208"
+  },
+  {
+    "fecha": "2026-11-28",
     "sorteo": "Dorado Mañana",
     "resultado": "7878"
+  },
+  {
+    "fecha": "2026-11-28",
+    "sorteo": "Chontico Noche",
+    "resultado": "7997"
   },
   {
     "fecha": "2026-11-28",
@@ -18,6 +38,16 @@
     "fecha": "2026-11-28",
     "sorteo": "Cafeterito Tarde",
     "resultado": "0050"
+  },
+  {
+    "fecha": "2026-11-28",
+    "sorteo": "Cafeterito Noche",
+    "resultado": "7768"
+  },
+  {
+    "fecha": "2026-11-28",
+    "sorteo": "Astro Sol",
+    "resultado": "5654-LIBRA"
   },
   {
     "fecha": "2026-11-27",
