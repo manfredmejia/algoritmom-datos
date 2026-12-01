@@ -1,5 +1,40 @@
 [
   {
+    "fecha": "2026-12-01",
+    "sorteo": "Sinuano Día",
+    "resultado": "2210"
+  },
+  {
+    "fecha": "2026-12-01",
+    "sorteo": "Paisita Día",
+    "resultado": "7706"
+  },
+  {
+    "fecha": "2026-12-01",
+    "sorteo": "Dorado Tarde",
+    "resultado": "1678"
+  },
+  {
+    "fecha": "2026-12-01",
+    "sorteo": "Dorado Mañana",
+    "resultado": "6010"
+  },
+  {
+    "fecha": "2026-12-01",
+    "sorteo": "Chontico Día",
+    "resultado": "0990"
+  },
+  {
+    "fecha": "2026-12-01",
+    "sorteo": "Cafeterito Tarde",
+    "resultado": "5601"
+  },
+  {
+    "fecha": "2026-12-01",
+    "sorteo": "Astro Sol",
+    "resultado": "3377-LIBRA"
+  },
+  {
     "fecha": "2026-11-30",
     "sorteo": "TOLIMA",
     "resultado": "1253"
