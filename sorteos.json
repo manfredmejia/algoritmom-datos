@@ -1,13 +1,33 @@
 [
   {
     "fecha": "2026-12-02",
+    "sorteo": "Sinuano Día",
+    "resultado": "9450"
+  },
+  {
+    "fecha": "2026-12-02",
+    "sorteo": "Paisita Noche",
+    "resultado": "5812"
+  },
+  {
+    "fecha": "2026-12-02",
     "sorteo": "Paisita Día",
     "resultado": "4487"
   },
   {
     "fecha": "2026-12-02",
+    "sorteo": "Dorado Tarde",
+    "resultado": "3400"
+  },
+  {
+    "fecha": "2026-12-02",
     "sorteo": "Dorado Mañana",
     "resultado": "1737"
+  },
+  {
+    "fecha": "2026-12-02",
+    "sorteo": "Chontico Noche",
+    "resultado": "6295"
   },
   {
     "fecha": "2026-12-02",
@@ -18,6 +38,16 @@
     "fecha": "2026-12-02",
     "sorteo": "Cafeterito Tarde",
     "resultado": "9422"
+  },
+  {
+    "fecha": "2026-12-02",
+    "sorteo": "Cafeterito Noche",
+    "resultado": "1496"
+  },
+  {
+    "fecha": "2026-12-02",
+    "sorteo": "Astro Sol",
+    "resultado": "4794-TAURO"
   },
   {
     "fecha": "2026-12-01",
