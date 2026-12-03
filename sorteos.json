@@ -1,5 +1,20 @@
 [
   {
+    "fecha": "2026-12-03",
+    "sorteo": "Dorado Mañana",
+    "resultado": "5708"
+  },
+  {
+    "fecha": "2026-12-03",
+    "sorteo": "Cafeterito Tarde",
+    "resultado": "1717"
+  },
+  {
+    "fecha": "2026-12-02",
+    "sorteo": "VALLE",
+    "resultado": "0058"
+  },
+  {
     "fecha": "2026-12-02",
     "sorteo": "Sinuano Día",
     "resultado": "9450"
@@ -13,6 +28,16 @@
     "fecha": "2026-12-02",
     "sorteo": "Paisita Día",
     "resultado": "4487"
+  },
+  {
+    "fecha": "2026-12-02",
+    "sorteo": "META",
+    "resultado": "6123"
+  },
+  {
+    "fecha": "2026-12-02",
+    "sorteo": "MANIZALES",
+    "resultado": "8057"
   },
   {
     "fecha": "2026-12-02",
@@ -48,6 +73,11 @@
     "fecha": "2026-12-02",
     "sorteo": "Astro Sol",
     "resultado": "4794-TAURO"
+  },
+  {
+    "fecha": "2026-12-02",
+    "sorteo": "Astro Luna",
+    "resultado": "0053-TAURO"
   },
   {
     "fecha": "2026-12-01",
