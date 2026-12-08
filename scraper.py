@@ -73,8 +73,9 @@ REGLAS_LOTERIAS = [
     ("TOLIMA", "TOLIMA"),
     ("BOGOTA", "BOGOTA"),
     ("BOGOTÁ", "BOGOTA"),
+    ("LOTERIA DEL QUINDIO", "QUINDIO"),
     ("LOTERIA DE QUINDIO", "QUINDIO"),
-    ("QUINDÍO", "QUINDIO"),
+    ("QUINDIO", "QUINDIO"),
     ("MEDELLIN", "MEDELLIN"),
     ("MEDELLÍN", "MEDELLIN"),
     ("HUILA", "HUILA"),
@@ -229,7 +230,15 @@ def ajustar_fecha_segun_dia_oficial(sorteo, fecha_str):
         try:
             dt = datetime.strptime(fecha_str, "%Y-%m-%d")
             if dt.weekday() not in dias_permitidos:
-                # Buscamos cuándo fue el último día oficial que le correspondía en el calendario
+                # 1. Verificar si es un adelanto válido (jugó hoy porque su día oficial siguiente es festivo)
+                if not es_festivo_colombia(dt) and dt.weekday() != 6:
+                    cursor_next = dt + timedelta(days=1)
+                    while cursor_next.weekday() == 6 or es_festivo_colombia(cursor_next):
+                        if es_festivo_colombia(cursor_next) and cursor_next.weekday() in dias_permitidos:
+                            return fecha_str
+                        cursor_next += timedelta(days=1)
+
+                # 2. Buscamos cuándo fue el último día oficial que le correspondía en el calendario
                 for i in range(1, 8):
                     dt_prev = dt - timedelta(days=i)
                     if dt_prev.weekday() in dias_permitidos:
@@ -238,7 +247,7 @@ def ajustar_fecha_segun_dia_oficial(sorteo, fecha_str):
                             # Si fue festivo, la lotería SE CORRE al DÍA SIGUIENTE HÁBIL
                             dt_siguiente = dt_prev + timedelta(days=1)
                             # Bucle por si se cruzan dos festivos seguidos (ej. Jueves/Viernes Santo)
-                            while es_festivo_colombia(dt_siguiente):
+                            while es_festivo_colombia(dt_siguiente) or dt_siguiente.weekday() == 6:
                                 dt_siguiente += timedelta(days=1)
                             return dt_siguiente.strftime("%Y-%m-%d")
                         else:
