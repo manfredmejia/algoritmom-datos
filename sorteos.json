@@ -1,5 +1,15 @@
 [
   {
+    "fecha": "2026-12-08",
+    "sorteo": "HUILA",
+    "resultado": "8286"
+  },
+  {
+    "fecha": "2026-12-07",
+    "sorteo": "TOLIMA",
+    "resultado": "8268"
+  },
+  {
     "fecha": "2026-12-07",
     "sorteo": "Sinuano Día",
     "resultado": "6150"
@@ -41,8 +51,23 @@
   },
   {
     "fecha": "2026-12-07",
+    "sorteo": "Cafeterito Noche",
+    "resultado": "7213"
+  },
+  {
+    "fecha": "2026-12-07",
+    "sorteo": "CUNDINAMARCA",
+    "resultado": "6843"
+  },
+  {
+    "fecha": "2026-12-07",
     "sorteo": "Astro Sol",
     "resultado": "0318-LIBRA"
+  },
+  {
+    "fecha": "2026-12-07",
+    "sorteo": "Astro Luna",
+    "resultado": "4804-GEMINIS"
   },
   {
     "fecha": "2026-12-06",
