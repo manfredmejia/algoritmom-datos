@@ -1,8 +1,48 @@
 [
   {
+    "fecha": "2026-12-09",
+    "sorteo": "Dorado Tarde",
+    "resultado": "0612"
+  },
+  {
+    "fecha": "2026-12-09",
+    "sorteo": "Dorado Mañana",
+    "resultado": "5996"
+  },
+  {
+    "fecha": "2026-12-08",
+    "sorteo": "Sinuano Día",
+    "resultado": "6011"
+  },
+  {
+    "fecha": "2026-12-08",
+    "sorteo": "Paisita Noche",
+    "resultado": "8390"
+  },
+  {
     "fecha": "2026-12-08",
     "sorteo": "HUILA",
     "resultado": "8286"
+  },
+  {
+    "fecha": "2026-12-08",
+    "sorteo": "Chontico Noche",
+    "resultado": "1969"
+  },
+  {
+    "fecha": "2026-12-08",
+    "sorteo": "Chontico Día",
+    "resultado": "7450"
+  },
+  {
+    "fecha": "2026-12-08",
+    "sorteo": "Cafeterito Noche",
+    "resultado": "7707"
+  },
+  {
+    "fecha": "2026-12-08",
+    "sorteo": "Astro Luna",
+    "resultado": "0965-GEMINIS"
   },
   {
     "fecha": "2026-12-07",
