@@ -1,5 +1,39 @@
 [
-  
+  {
+    "fecha": "2026-12-09",
+    "sorteo": "VALLE",
+    "resultado": "8961"
+  },
+  {
+    "fecha": "2026-12-09",
+    "sorteo": "Sinuano Día",
+    "resultado": "3772"
+  },
+  {
+    "fecha": "2026-12-09",
+    "sorteo": "Paisita Noche",
+    "resultado": "5672"
+  },
+  {
+    "fecha": "2026-12-09",
+    "sorteo": "Paisita Día",
+    "resultado": "0113"
+  },
+  {
+    "fecha": "2026-12-09",
+    "sorteo": "META",
+    "resultado": "7208"
+  },
+  {
+    "fecha": "2026-12-09",
+    "sorteo": "MANIZALES",
+    "resultado": "2701"
+  },
+  {
+    "fecha": "2026-12-09",
+    "sorteo": "Dorado Tarde",
+    "resultado": "2859"
+  },
   {
     "fecha": "2026-12-09",
     "sorteo": "Dorado Mañana",
@@ -7,8 +41,33 @@
   },
   {
     "fecha": "2026-12-09",
+    "sorteo": "Chontico Noche",
+    "resultado": "5222"
+  },
+  {
+    "fecha": "2026-12-09",
+    "sorteo": "Chontico Día",
+    "resultado": "8232"
+  },
+  {
+    "fecha": "2026-12-09",
     "sorteo": "Cafeterito Tarde",
     "resultado": "6885"
+  },
+  {
+    "fecha": "2026-12-09",
+    "sorteo": "Cafeterito Noche",
+    "resultado": "1943"
+  },
+  {
+    "fecha": "2026-12-09",
+    "sorteo": "Astro Sol",
+    "resultado": "6379-PISCIS"
+  },
+  {
+    "fecha": "2026-12-09",
+    "sorteo": "Astro Luna",
+    "resultado": "0391-LIBRA"
   },
   {
     "fecha": "2026-12-08",
