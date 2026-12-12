@@ -6,13 +6,43 @@
   },
   {
     "fecha": "2026-12-11",
+    "sorteo": "SANTANDER",
+    "resultado": "5148"
+  },
+  {
+    "fecha": "2026-12-11",
+    "sorteo": "RISARALDA",
+    "resultado": "0880"
+  },
+  {
+    "fecha": "2026-12-11",
+    "sorteo": "Paisita Noche",
+    "resultado": "6845"
+  },
+  {
+    "fecha": "2026-12-11",
     "sorteo": "Paisita Día",
     "resultado": "4244"
   },
   {
     "fecha": "2026-12-11",
+    "sorteo": "MEDELLIN",
+    "resultado": "0233"
+  },
+  {
+    "fecha": "2026-12-11",
+    "sorteo": "Dorado Tarde",
+    "resultado": "2111"
+  },
+  {
+    "fecha": "2026-12-11",
     "sorteo": "Dorado Mañana",
     "resultado": "6036"
+  },
+  {
+    "fecha": "2026-12-11",
+    "sorteo": "Chontico Noche",
+    "resultado": "5368"
   },
   {
     "fecha": "2026-12-11",
@@ -23,6 +53,16 @@
     "fecha": "2026-12-11",
     "sorteo": "Cafeterito Tarde",
     "resultado": "6852"
+  },
+  {
+    "fecha": "2026-12-11",
+    "sorteo": "Cafeterito Noche",
+    "resultado": "9396"
+  },
+  {
+    "fecha": "2026-12-11",
+    "sorteo": "Astro Luna",
+    "resultado": "1716-TAURO"
   },
   {
     "fecha": "2026-12-10",
