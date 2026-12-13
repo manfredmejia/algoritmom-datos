@@ -308,12 +308,7 @@ def extraer_resultados_chancehoy():
         if res.status_code == 200:
             soup = BeautifulSoup(res.text, "html.parser")
             txt_pagina = soup.get_text(" ", strip=True)
-            fecha_global = extraer_fecha_de_encabezado_texto(txt_pagina)
-
-            if not fecha_global:
-                fecha_global = ahora_col.strftime("%Y-%m-%d")
-            else:
-                print(f"[CHANCEHOY] Fecha real detectada en la pagina: {fecha_global}")
+            fecha_global = extraer_fecha_de_encabezado_texto(txt_pagina) or ahora_col.strftime("%Y-%m-%d")
 
             tarjetas = soup.find_all("a", class_="box-post")
             sorteos_fecha_procesados = set()
@@ -330,16 +325,15 @@ def extraer_resultados_chancehoy():
                 if not sorteo:
                     continue
 
-                fecha_bruta = obtener_fecha_de_tarjeta(t, fecha_global)
+                txt_tarjeta = t.get_text(" ", strip=True)
+                fecha_bruta = extraer_fecha_de_encabezado_texto(txt_tarjeta) or obtener_fecha_de_tarjeta(t, fecha_global)
                 fecha_real = aplicar_candado_horario(sorteo, fecha_bruta, ahora_col)
 
                 clave_procesada = f"{fecha_real}_{sorteo}"
                 if clave_procesada in sorteos_fecha_procesados:
                     continue
 
-                txt_tarjeta = t.get_text(" ", strip=True)
                 cifra_4 = None
-
                 for sel in ["p.box-post-number", "div.numero", "span.numero", "div.resultado", "strong", "b"]:
                     elem_num = t.select_one(sel)
                     if elem_num:
@@ -350,6 +344,9 @@ def extraer_resultados_chancehoy():
                 if not cifra_4:
                     txt_sin_titulo = txt_tarjeta.replace(txt_titulo, " ", 1)
                     cifra_4 = extraer_cifra_4(txt_sin_titulo)
+
+                if sorteo == "Chontico Día":
+                    print(f"[DEBUG CHANCEHOY - Chontico Día] Fecha: {fecha_real} | Cifra: {cifra_4} | Texto: '{txt_tarjeta[:90]}'")
 
                 if cifra_4:
                     cifra_4 = str(cifra_4).strip()
@@ -367,6 +364,10 @@ def extraer_resultados_chancehoy():
                             "resultado": cifra_4,
                         })
                         sorteos_fecha_procesados.add(clave_procesada)
+
+            print(f"[CHANCEHOY] Tarjetas evaluadas: {len(tarjetas)} | Capturados válidos: {len(resultados)}")
+        else:
+            print(f"[CHANCEHOY] Respuesta HTTP {res.status_code}")
     except Exception as e:
         print(f"[CHANCEHOY WARNING] {e}")
 
@@ -381,6 +382,7 @@ def _parsear_ganarchance_url(url, fecha_forzada=None, ahora_col=None):
     headers = {"User-Agent": "Mozilla/5.0"}
     res = requests.get(url, headers=headers, timeout=12)
     if res.status_code != 200:
+        print(f"[GANARCHANCE] {url} -> HTTP {res.status_code}")
         return capturados
 
     soup = BeautifulSoup(res.text, "html.parser")
@@ -390,20 +392,24 @@ def _parsear_ganarchance_url(url, fecha_forzada=None, ahora_col=None):
     items = soup.find_all("div", class_="flex-item")
     for item in items:
         elem_nombre = item.find("div", class_="nombre")
-        if not elem_nombre:
-            continue
+        nombre_txt = elem_nombre.get_text(" ", strip=True) if elem_nombre else item.get_text(" ", strip=True)
 
-        nombre_txt = elem_nombre.get_text(" ", strip=True)
         sorteo_oficial = identificar_sorteo(nombre_txt)
         if not sorteo_oficial:
             continue
 
+        txt_item = item.get_text(" ", strip=True)
         elem_numero = item.find("div", class_="numero")
-        if not elem_numero:
-            continue
+        cifra = extraer_cifra_4(elem_numero.get_text(" ", strip=True)) if elem_numero else None
 
-        txt_num = elem_numero.get_text(" ", strip=True)
-        cifra = extraer_cifra_4(txt_num)
+        # Respaldo: buscar en todo el contenedor si no estaba en div.numero
+        if not cifra:
+            txt_sin_nombre = txt_item.replace(nombre_txt, " ", 1)
+            cifra = extraer_cifra_4(txt_sin_nombre)
+
+        if sorteo_oficial == "Chontico Día":
+            print(f"[DEBUG GANARCHANCE - Chontico Día] Cifra: {cifra} | Texto: '{txt_item[:90]}'")
+
         if not cifra:
             continue
 
@@ -411,15 +417,14 @@ def _parsear_ganarchance_url(url, fecha_forzada=None, ahora_col=None):
         if len(cifra) != 4 or not cifra.isdigit() or cifra == ANO_ACTUAL:
             continue
 
-        # Revisar si la tarjeta tiene fecha propia antes de usar la fecha global
-        fecha_item = extraer_fecha_de_encabezado_texto(item.get_text(" ", strip=True)) or fecha_pagina
+        fecha_item = extraer_fecha_de_encabezado_texto(txt_item) or fecha_pagina
         if fecha_forzada:
             fecha_corregida = ajustar_fecha_segun_dia_oficial(sorteo_oficial, fecha_forzada)
         else:
             fecha_corregida = aplicar_candado_horario(sorteo_oficial, fecha_item, ahora_col)
 
         if "Astro" in sorteo_oficial:
-            signo = extraer_signo(item.get_text(" ", strip=True))
+            signo = extraer_signo(txt_item)
             if signo:
                 cifra = f"{cifra}-{signo}"
             else:
@@ -431,6 +436,7 @@ def _parsear_ganarchance_url(url, fecha_forzada=None, ahora_col=None):
             "resultado": cifra,
         })
 
+    print(f"[GANARCHANCE] {url} -> Items: {len(items)} | Capturados válidos: {len(capturados)}")
     return capturados
 
 
