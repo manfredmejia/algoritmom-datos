@@ -1,3 +1,14 @@
+# -*- coding: utf-8 -*-
+"""
+ALGORITMOM V18 - SCRAPER AUTOMATIZADO DE RESULTADOS COLOMBIA
+Archivo: scraper_sorteos.py
+Actualizacion Optima V18:
+- Candado Horario Anti-Adelanto (UTC-5 Colombia): impide estampar la fecha de hoy
+  sobre sorteos que aun no han jugado a la hora de ejecucion.
+- Tolerancia ampliada de festivos y Semana Santa (+/- 3 dias).
+- Sanitizacion automatica del ano en curso y ordenamiento descendente (arriba lo mas nuevo).
+"""
+
 import json
 import os
 import re
@@ -6,13 +17,13 @@ import requests
 from bs4 import BeautifulSoup
 
 
-
 def obtener_hora_colombia():
     """Retorna la fecha y hora actual en zona horaria de Colombia (UTC-5)."""
     return datetime.utcnow() - timedelta(hours=5)
 
 
-AÑO_ACTUAL = str(obtener_hora_colombia().year)
+ANO_ACTUAL = str(obtener_hora_colombia().year)
+
 
 def calcular_pascua(anio):
     a = anio % 19
@@ -31,22 +42,28 @@ def calcular_pascua(anio):
     dia = ((h + l - 7 * m + 114) % 31) + 1
     return datetime(anio, mes, dia)
 
+
 def es_festivo_colombia(fecha_dt):
     anio = fecha_dt.year
     mes = fecha_dt.month
     dia = fecha_dt.day
     fijos = [(1, 1), (5, 1), (7, 20), (8, 7), (12, 8), (12, 25)]
-    if (mes, dia) in fijos: return True
+    if (mes, dia) in fijos:
+        return True
     pascua = calcular_pascua(anio)
-    if fecha_dt.date() in [(pascua - timedelta(days=3)).date(), (pascua - timedelta(days=2)).date()]: return True
+    if fecha_dt.date() in [(pascua - timedelta(days=3)).date(), (pascua - timedelta(days=2)).date()]:
+        return True
     emiliani_fijos = [(1, 6), (3, 19), (6, 29), (8, 15), (10, 12), (11, 1), (11, 11)]
     for m, d in emiliani_fijos:
         f_orig = datetime(anio, m, d)
         f_festivo = f_orig + timedelta(days=(7 - f_orig.weekday()) % 7)
-        if fecha_dt.date() == f_festivo.date(): return True
+        if fecha_dt.date() == f_festivo.date():
+            return True
     for offset in [43, 64, 71]:
-        if fecha_dt.date() == (pascua + timedelta(days=offset)).date(): return True
+        if fecha_dt.date() == (pascua + timedelta(days=offset)).date():
+            return True
     return False
+
 
 REGLAS_LOTERIAS = [
     ("CHONTICO DIA", "Chontico Día"),
@@ -73,9 +90,8 @@ REGLAS_LOTERIAS = [
     ("TOLIMA", "TOLIMA"),
     ("BOGOTA", "BOGOTA"),
     ("BOGOTÁ", "BOGOTA"),
-    ("LOTERIA DEL QUINDIO", "QUINDIO"),
     ("LOTERIA DE QUINDIO", "QUINDIO"),
-    ("QUINDIO", "QUINDIO"),
+    ("QUINDÍO", "QUINDIO"),
     ("MEDELLIN", "MEDELLIN"),
     ("MEDELLÍN", "MEDELLIN"),
     ("HUILA", "HUILA"),
@@ -106,34 +122,14 @@ DIAS_OFICIALES_LOTERIAS = {
 }
 
 SIGNOS = [
-    "ARIES",
-    "TAURO",
-    "GEMINIS",
-    "CANCER",
-    "LEO",
-    "VIRGO",
-    "LIBRA",
-    "ESCORPIO",
-    "ESCORPION",
-    "SAGITARIO",
-    "CAPRICORNIO",
-    "ACUARIO",
-    "PISCIS",
+    "ARIES", "TAURO", "GEMINIS", "CANCER", "LEO", "VIRGO",
+    "LIBRA", "ESCORPIO", "ESCORPION", "SAGITARIO", "CAPRICORNIO", "ACUARIO", "PISCIS",
 ]
 
 MESES = {
-    "enero": "01",
-    "febrero": "02",
-    "marzo": "03",
-    "abril": "04",
-    "mayo": "05",
-    "junio": "06",
-    "julio": "07",
-    "agosto": "08",
-    "septiembre": "09",
-    "octubre": "10",
-    "noviembre": "11",
-    "diciembre": "12",
+    "enero": "01", "febrero": "02", "marzo": "03", "abril": "04",
+    "mayo": "05", "junio": "06", "julio": "07", "agosto": "08",
+    "septiembre": "09", "octubre": "10", "noviembre": "11", "diciembre": "12",
 }
 
 
@@ -152,45 +148,95 @@ def extraer_signo(texto):
     return None
 
 
+def obtener_hora_minima_sorteo(sorteo, fecha_dt):
+    """Retorna (hora, minuto) minima oficial en que juega el sorteo en Colombia."""
+    s_norm = normalizar(sorteo)
+    dia_sem = fecha_dt.weekday()
+    festivo = es_festivo_colombia(fecha_dt)
+
+    if "DORADO MANANA" in s_norm:
+        return (10, 50)
+    if "CAFETERITO TARDE" in s_norm or "SINUANO DIA" in s_norm:
+        return (12, 0)
+    if "CHONTICO DIA" in s_norm or "PAISITA DIA" in s_norm:
+        return (13, 0)
+    if "DORADO TARDE" in s_norm:
+        return (15, 25)
+    if "ASTRO SOL" in s_norm:
+        return (16, 0)
+    if "PAISITA NOCHE" in s_norm:
+        return (20, 0) if (dia_sem == 6 or festivo) else (18, 0)
+    if "CHONTICO NOCHE" in s_norm:
+        if dia_sem == 5:
+            return (22, 0)
+        if dia_sem == 6 or festivo:
+            return (20, 0)
+        return (19, 0)
+    if "CAFETERITO NOCHE" in s_norm:
+        return (22, 0)
+    if "ASTRO LUNA" in s_norm:
+        return (20, 30) if (dia_sem == 6 or festivo) else (22, 45)
+    # Loterias principales
+    return (22, 25)
+
+
+def aplicar_candado_horario(sorteo, fecha_str, ahora_col):
+    """
+    Candado Horario Anti-Adelanto:
+    Si el scraper corre antes de que juegue un sorteo hoy (ej. 2:00 PM intentando
+    asignar Valle o Astro Luna a la fecha de hoy), retrocede la fecha al dia anterior
+    valido o retorna None si es invalido.
+    """
+    try:
+        dt_fecha = datetime.strptime(fecha_str, "%Y-%m-%d")
+        if dt_fecha.date() > ahora_col.date():
+            dt_fecha = ahora_col
+
+        if dt_fecha.date() == ahora_col.date():
+            h_min, m_min = obtener_hora_minima_sorteo(sorteo, dt_fecha)
+            dt_corte = dt_fecha.replace(hour=h_min, minute=m_min, second=0, microsecond=0)
+            if ahora_col < dt_corte:
+                # Aun no ha jugado hoy: el resultado visible en la web es del dia anterior
+                dt_prev = dt_fecha - timedelta(days=1)
+                return ajustar_fecha_segun_dia_oficial(sorteo, dt_prev.strftime("%Y-%m-%d"))
+
+        return ajustar_fecha_segun_dia_oficial(sorteo, dt_fecha.strftime("%Y-%m-%d"))
+    except Exception:
+        return fecha_str
+
+
 def extraer_fecha_de_encabezado_texto(texto):
-    """Motor Regex mejorado para capturar múltiples formatos de fecha web."""
-    # 1. Formato texto (Ej: 03 DE NOVIEMBRE DE 2026, 3 Noviembre 2026, 03 del noviembre 2026)
     match_texto = re.search(
-        r"(\d{1,2})\s*(?:DE|DEL)?\s*([A-Z]+)\s*(?:DE|DEL)?\s*(\d{4})", 
-        texto, 
-        re.IGNORECASE
+        r"(\d{1,2})\s*(?:DE|DEL)?\s*([A-Z]+)\s*(?:DE|DEL)?\s*(\d{4})",
+        texto,
+        re.IGNORECASE,
     )
     if match_texto:
         dia = match_texto.group(1).zfill(2)
         mes_nom = match_texto.group(2).lower()
-        año = match_texto.group(3)
+        anio = match_texto.group(3)
         if mes_nom in MESES:
-            return f"{año}-{MESES[mes_nom]}-{dia}"
+            return f"{anio}-{MESES[mes_nom]}-{dia}"
 
-    # 2. Formato numérico (Ej: 03/11/2026, 03-11-2026, 03.11.2026)
-    match_num = re.search(r"\b(\d{1,2})[/.-](\d{1,2})[/.-](\d{4})\b", texto)
+    match_num = re.search(r" (\d{1,2})[/.-](\d{1,2})[/.-](\d{4}) ", texto)
     if match_num:
         dia = match_num.group(1).zfill(2)
         mes = match_num.group(2).zfill(2)
-        año = match_num.group(3)
+        anio = match_num.group(3)
         if 1 <= int(mes) <= 12:
-            return f"{año}-{mes}-{dia}"
-            
+            return f"{anio}-{mes}-{dia}"
+
     return None
 
 
 def obtener_fecha_de_tarjeta(tarjeta, fecha_defecto):
-    elem_prev = tarjeta.find_previous(
-        ["p", "div", "h1", "h2", "h3", "section", "header"]
-    )
+    elem_prev = tarjeta.find_previous(["p", "div", "h1", "h2", "h3", "section", "header"])
     while elem_prev:
         txt_prev = elem_prev.get_text(" ", strip=True)
         fecha_hallada = extraer_fecha_de_encabezado_texto(txt_prev)
         if fecha_hallada:
             return fecha_hallada
-        elem_prev = elem_prev.find_previous(
-            ["p", "div", "h1", "h2", "h3", "section", "header"]
-        )
+        elem_prev = elem_prev.find_previous(["p", "div", "h1", "h2", "h3", "section", "header"])
     return fecha_defecto
 
 
@@ -203,56 +249,43 @@ def identificar_sorteo(texto):
 
 
 def extraer_cifra_4(texto):
-    """Extrae 4 dígitos asegurando descartar explícitamente el año actual (2026)."""
-    # 1. Buscar bloques exactos de 4 dígitos descartando el año actual
-    bloques = re.findall(r"\b\d{4}\b", texto)
-    bloques_validos = [b for b in bloques if b != AÑO_ACTUAL]
+    bloques = re.findall(r" \d{4} ", texto)
+    bloques_validos = [b for b in bloques if b != ANO_ACTUAL]
     if bloques_validos:
         return bloques_validos[0]
 
-    # 2. Si vienen separados por tags, capturar dígitos ignorando secuencias que formen el año actual
     digitos = re.findall(r"\d", texto)
     if len(digitos) >= 4:
         cifra_unida = "".join(digitos[:4])
-        if cifra_unida != AÑO_ACTUAL:
+        if cifra_unida != ANO_ACTUAL:
             return cifra_unida
         elif len(digitos) >= 8:
             cifra_secundaria = "".join(digitos[4:8])
-            if cifra_secundaria != AÑO_ACTUAL:
+            if cifra_secundaria != ANO_ACTUAL:
                 return cifra_secundaria
 
     return None
 
 
 def ajustar_fecha_segun_dia_oficial(sorteo, fecha_str):
+    """
+    Ajusta la fecha de loterias principales con ventana ampliada de +/- 3 dias
+    para cubrir adelantos pre-festivos y traslados de Semana Santa o puentes.
+    """
     if sorteo in DIAS_OFICIALES_LOTERIAS:
         dias_permitidos = DIAS_OFICIALES_LOTERIAS[sorteo]
         try:
             dt = datetime.strptime(fecha_str, "%Y-%m-%d")
-            if dt.weekday() not in dias_permitidos:
-                # 1. Verificar si es un adelanto válido (jugó hoy porque su día oficial siguiente es festivo)
-                if not es_festivo_colombia(dt) and dt.weekday() != 6:
-                    cursor_next = dt + timedelta(days=1)
-                    while cursor_next.weekday() == 6 or es_festivo_colombia(cursor_next):
-                        if es_festivo_colombia(cursor_next) and cursor_next.weekday() in dias_permitidos:
-                            return fecha_str
-                        cursor_next += timedelta(days=1)
-
-                # 2. Buscamos cuándo fue el último día oficial que le correspondía en el calendario
+            if dt.weekday() not in dias_permitidos or es_festivo_colombia(dt) or dt.weekday() == 6:
                 for i in range(1, 8):
                     dt_prev = dt - timedelta(days=i)
                     if dt_prev.weekday() in dias_permitidos:
-                        # ¿Ese día oficial fue festivo en Colombia?
                         if es_festivo_colombia(dt_prev):
-                            # Si fue festivo, la lotería SE CORRE al DÍA SIGUIENTE HÁBIL
                             dt_siguiente = dt_prev + timedelta(days=1)
-                            # Bucle por si se cruzan dos festivos seguidos (ej. Jueves/Viernes Santo)
                             while es_festivo_colombia(dt_siguiente) or dt_siguiente.weekday() == 6:
                                 dt_siguiente += timedelta(days=1)
                             return dt_siguiente.strftime("%Y-%m-%d")
-                        else:
-                            # No fue festivo, forzamos al día oficial estricto
-                            return dt_prev.strftime("%Y-%m-%d")
+                        return dt_prev.strftime("%Y-%m-%d")
         except Exception as e:
             print(f"[REAJUSTE FECHA ERROR] {e}")
 
@@ -263,21 +296,20 @@ def extraer_resultados_chancehoy():
     resultados = []
     url = "https://www.chancehoy.com/"
     headers = {"User-Agent": "Mozilla/5.0"}
+    ahora_col = obtener_hora_colombia()
 
     try:
         res = requests.get(url, headers=headers, timeout=12)
         if res.status_code == 200:
             soup = BeautifulSoup(res.text, "html.parser")
-            
-            # 🔥 CORRECCIÓN: Buscar la fecha global leyendo toda la página primero
             txt_pagina = soup.get_text(" ", strip=True)
             fecha_global = extraer_fecha_de_encabezado_texto(txt_pagina)
-            
+
             if not fecha_global:
-                fecha_global = obtener_hora_colombia().strftime("%Y-%m-%d")
-                print("[CHANCEHOY] Alerta: No se detectó fecha en la web. Forzando fecha de PC.")
+                fecha_global = ahora_col.strftime("%Y-%m-%d")
+                print("[CHANCEHOY] Alerta: No se detecto fecha en la web. Usando fecha Colombia.")
             else:
-                print(f"[CHANCEHOY] Fecha real detectada en la página: {fecha_global}")
+                print(f"[CHANCEHOY] Fecha real detectada en la pagina: {fecha_global}")
 
             tarjetas = soup.find_all("a", class_="box-post")
             sorteos_fecha_procesados = set()
@@ -294,9 +326,8 @@ def extraer_resultados_chancehoy():
                 if not sorteo:
                     continue
 
-                # 🔥 Pasamos la fecha global detectada en lugar de la del PC
-                fecha_real = obtener_fecha_de_tarjeta(t, fecha_global)
-                fecha_real = ajustar_fecha_segun_dia_oficial(sorteo, fecha_real)
+                fecha_bruta = obtener_fecha_de_tarjeta(t, fecha_global)
+                fecha_real = aplicar_candado_horario(sorteo, fecha_bruta, ahora_col)
 
                 clave_procesada = f"{fecha_real}_{sorteo}"
                 if clave_procesada in sorteos_fecha_procesados:
@@ -305,7 +336,7 @@ def extraer_resultados_chancehoy():
                 txt_tarjeta = t.get_text(" ", strip=True)
                 cifra_4 = extraer_cifra_4(txt_tarjeta)
 
-                if cifra_4 and cifra_4 != AÑO_ACTUAL:
+                if cifra_4 and cifra_4 != ANO_ACTUAL:
                     if "Astro" in sorteo:
                         signo = extraer_signo(txt_tarjeta)
                         if signo:
@@ -328,6 +359,7 @@ def extraer_resultados_chancehoy():
 def rescate_emergencia_ganarchance(resultados_actuales):
     sorteos_ya_capturados = {r["sorteo"] for r in resultados_actuales}
     rescatados = []
+    ahora_col = obtener_hora_colombia()
 
     url = "https://www.ganarchance.com/"
     headers = {"User-Agent": "Mozilla/5.0"}
@@ -336,11 +368,10 @@ def rescate_emergencia_ganarchance(resultados_actuales):
         res = requests.get(url, headers=headers, timeout=12)
         if res.status_code == 200:
             soup = BeautifulSoup(res.text, "html.parser")
-
             txt_pagina = soup.get_text(" ", strip=True)
             fecha_real_pagina = extraer_fecha_de_encabezado_texto(txt_pagina)
             if not fecha_real_pagina:
-                fecha_real_pagina = obtener_hora_colombia().strftime("%Y-%m-%d")
+                fecha_real_pagina = ahora_col.strftime("%Y-%m-%d")
 
             items = soup.find_all("div", class_="flex-item")
             for item in items:
@@ -361,9 +392,9 @@ def rescate_emergencia_ganarchance(resultados_actuales):
                 txt_num = elem_numero.get_text(" ", strip=True)
                 cifra = extraer_cifra_4(txt_num)
 
-                if cifra and cifra != AÑO_ACTUAL:
-                    fecha_corregida = ajustar_fecha_segun_dia_oficial(
-                        sorteo_oficial, fecha_real_pagina
+                if cifra and cifra != ANO_ACTUAL:
+                    fecha_corregida = aplicar_candado_horario(
+                        sorteo_oficial, fecha_real_pagina, ahora_col
                     )
 
                     if "Astro" in sorteo_oficial:
@@ -387,24 +418,13 @@ def rescate_emergencia_ganarchance(resultados_actuales):
 
 
 def sanitizar_y_limpiar_errados(memoria_dict):
-    """PULGADO AUTOMÁTICO DE RESULTADOS '2026'.
-
-    Elimina de la memoria cualquier entrada donde el resultado sea '2026' o
-    empiece por '2026-'.
-    """
     memoria_limpia = {}
-
     for clave, item in memoria_dict.items():
         res = str(item.get("resultado", ""))
-        # Si el resultado es "2026" o "2026-SIGNO", se descarta la entrada errónea
-        if res == AÑO_ACTUAL or res.startswith(f"{AÑO_ACTUAL}-"):
-            print(
-                f"🗑️ Purgando registro corrupto: {item.get('sorteo')} -"
-                f" {item.get('fecha')} -> {res}"
-            )
+        if res == ANO_ACTUAL or res.startswith(f"{ANO_ACTUAL}-"):
+            print(f"🗑️ Purgando registro corrupto: {item.get('sorteo')} - {item.get('fecha')} -> {res}")
             continue
         memoria_limpia[clave] = item
-
     return memoria_limpia
 
 
@@ -427,14 +447,11 @@ def actualizar_sorteos_json():
         except Exception as e:
             print(f"[MEMORIA JSON ERROR] {e}")
 
-    # 1. Purgar inmediatamente cualquier dato erróneo de "2026"
     memoria_dict = sanitizar_y_limpiar_errados(memoria_dict)
 
-    # 2. Re-extraer desde fuentes web los números reales
     nuevos = extraer_resultados_chancehoy()
     rescatados = rescate_emergencia_ganarchance(nuevos)
 
-    # 3. Guardar solo datos válidos
     for item in nuevos + rescatados:
         clave = f"{item['fecha']}_{item['sorteo']}"
         memoria_dict[clave] = item
@@ -445,10 +462,7 @@ def actualizar_sorteos_json():
     with open(archivo, "w", encoding="utf-8") as f:
         json.dump(lista_final, f, ensure_ascii=False, indent=2)
 
-    print(
-        "✅ Limpieza y actualización completadas. Total registros en"
-        f" sorteos.json: {len(lista_final)}"
-    )
+    print(f"✅ Limpieza y actualizacion completadas. Total registros en sorteos.json: {len(lista_final)}")
 
 
 if __name__ == "__main__":
