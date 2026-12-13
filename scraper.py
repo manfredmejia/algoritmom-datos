@@ -177,12 +177,17 @@ def obtener_hora_minima_sorteo(sorteo, fecha_dt):
 def aplicar_candado_horario(sorteo, fecha_str, ahora_col):
     """
     Candado Horario Anti-Adelanto:
-    Impide estampar la fecha de hoy sobre sorteos que aun no han jugado.
+    Impide estampar la fecha de hoy sobre sorteos que aun no han jugado
+    o que no juegan los domingos (como Dorado Manana y Dorado Tarde).
     """
     try:
         dt_fecha = datetime.strptime(fecha_str, "%Y-%m-%d")
         if dt_fecha.date() > ahora_col.date():
             dt_fecha = ahora_col
+
+        s_norm = normalizar(sorteo)
+        if ("DORADO MANANA" in s_norm or "DORADO TARDE" in s_norm) and dt_fecha.weekday() == 6:
+            dt_fecha = dt_fecha - timedelta(days=1)
 
         if dt_fecha.date() == ahora_col.date():
             h_min, m_min = obtener_hora_minima_sorteo(sorteo, dt_fecha)
@@ -240,7 +245,7 @@ def identificar_sorteo(texto):
 
 
 def extraer_cifra_4(texto):
-    # 1. Eliminar fechas y horas del texto para no confundir el ano en curso con el resultado
+    # 1. Eliminar fechas, horas y numeros de serie para no confundirlos con el premio
     texto_limpio = re.sub(
         r"\b\d{1,2}\s*(?:de|del)?\s*[a-záéíóú]+\s*(?:de|del)?\s*\d{4}\b",
         " ",
@@ -250,15 +255,19 @@ def extraer_cifra_4(texto):
     texto_limpio = re.sub(r"\b\d{1,2}[/.-]\d{1,2}[/.-]\d{2,4}\b", " ", texto_limpio)
     texto_limpio = re.sub(r"\b\d{4}[/.-]\d{1,2}[/.-]\d{1,2}\b", " ", texto_limpio)
     texto_limpio = re.sub(r"\b\d{1,2}:\d{2}(?::\d{2})?\b", " ", texto_limpio)
+    texto_limpio = re.sub(r"serie\s*[:#-]?\s*\d+", " ", texto_limpio, flags=re.IGNORECASE)
 
-    # 2. Buscar bloque continuo de 4 digitos sin espacios alrededor
+    # 2. Buscar bloque continuo de 4 digitos (ej. "3046")
     bloques = re.findall(r"\b(\d{4})\b", texto_limpio)
     bloques_validos = [b.strip() for b in bloques if b.strip() != ANO_ACTUAL]
     if bloques_validos:
         return bloques_validos[0]
 
-    # 3. Si los 4 digitos estan separados por etiquetas HTML (ej. "4 8 2 1")
-    match_separados = re.search(r"(?<!\d)(\d)\s+(\d)\s+(\d)\s+(\d)(?!\d)", texto_limpio)
+    # 3. Buscar 4 digitos separados por espacios, guiones o etiquetas HTML (ej. "4 - 8 - 2 - 1")
+    match_separados = re.search(
+        r"(?<!\d)(\d)[\s\-–—|/]+(\d)[\s\-–—|/]+(\d)[\s\-–—|/]+(\d)(?!\d)",
+        texto_limpio,
+    )
     if match_separados:
         cifra_unida = "".join(match_separados.groups())
         if cifra_unida != ANO_ACTUAL:
@@ -303,7 +312,6 @@ def extraer_resultados_chancehoy():
 
             if not fecha_global:
                 fecha_global = ahora_col.strftime("%Y-%m-%d")
-                print("[CHANCEHOY] Alerta: No se detecto fecha en la web. Usando fecha Colombia.")
             else:
                 print(f"[CHANCEHOY] Fecha real detectada en la pagina: {fecha_global}")
 
@@ -332,7 +340,6 @@ def extraer_resultados_chancehoy():
                 txt_tarjeta = t.get_text(" ", strip=True)
                 cifra_4 = None
 
-                # Buscar primero en contenedores numericos especificos
                 for sel in ["p.box-post-number", "div.numero", "span.numero", "div.resultado", "strong", "b"]:
                     elem_num = t.select_one(sel)
                     if elem_num:
@@ -366,65 +373,88 @@ def extraer_resultados_chancehoy():
     return resultados
 
 
+def _parsear_ganarchance_url(url, fecha_forzada=None, ahora_col=None):
+    capturados = []
+    if ahora_col is None:
+        ahora_col = obtener_hora_colombia()
+
+    headers = {"User-Agent": "Mozilla/5.0"}
+    res = requests.get(url, headers=headers, timeout=12)
+    if res.status_code != 200:
+        return capturados
+
+    soup = BeautifulSoup(res.text, "html.parser")
+    txt_pagina = soup.get_text(" ", strip=True)
+    fecha_pagina = fecha_forzada or extraer_fecha_de_encabezado_texto(txt_pagina) or ahora_col.strftime("%Y-%m-%d")
+
+    items = soup.find_all("div", class_="flex-item")
+    for item in items:
+        elem_nombre = item.find("div", class_="nombre")
+        if not elem_nombre:
+            continue
+
+        nombre_txt = elem_nombre.get_text(" ", strip=True)
+        sorteo_oficial = identificar_sorteo(nombre_txt)
+        if not sorteo_oficial:
+            continue
+
+        elem_numero = item.find("div", class_="numero")
+        if not elem_numero:
+            continue
+
+        txt_num = elem_numero.get_text(" ", strip=True)
+        cifra = extraer_cifra_4(txt_num)
+        if not cifra:
+            continue
+
+        cifra = str(cifra).strip()
+        if len(cifra) != 4 or not cifra.isdigit() or cifra == ANO_ACTUAL:
+            continue
+
+        # Revisar si la tarjeta tiene fecha propia antes de usar la fecha global
+        fecha_item = extraer_fecha_de_encabezado_texto(item.get_text(" ", strip=True)) or fecha_pagina
+        if fecha_forzada:
+            fecha_corregida = ajustar_fecha_segun_dia_oficial(sorteo_oficial, fecha_forzada)
+        else:
+            fecha_corregida = aplicar_candado_horario(sorteo_oficial, fecha_item, ahora_col)
+
+        if "Astro" in sorteo_oficial:
+            signo = extraer_signo(item.get_text(" ", strip=True))
+            if signo:
+                cifra = f"{cifra}-{signo}"
+            else:
+                continue
+
+        capturados.append({
+            "fecha": fecha_corregida,
+            "sorteo": sorteo_oficial,
+            "resultado": cifra,
+        })
+
+    return capturados
+
+
 def rescate_emergencia_ganarchance(resultados_actuales):
-    sorteos_ya_capturados = {r["sorteo"] for r in resultados_actuales}
+    claves_ya_capturadas = {f"{r['fecha']}_{r['sorteo']}" for r in resultados_actuales}
     rescatados = []
     ahora_col = obtener_hora_colombia()
+    ayer_str = (ahora_col - timedelta(days=1)).strftime("%Y-%m-%d")
 
-    url = "https://www.ganarchance.com/"
-    headers = {"User-Agent": "Mozilla/5.0"}
+    fuentes = [
+        ("https://www.ganarchance.com/", None),
+        ("https://www.ganarchance.com/resultados-de-ayer/", ayer_str),
+    ]
 
-    try:
-        res = requests.get(url, headers=headers, timeout=12)
-        if res.status_code == 200:
-            soup = BeautifulSoup(res.text, "html.parser")
-            txt_pagina = soup.get_text(" ", strip=True)
-            fecha_real_pagina = extraer_fecha_de_encabezado_texto(txt_pagina)
-            if not fecha_real_pagina:
-                fecha_real_pagina = ahora_col.strftime("%Y-%m-%d")
-
-            items = soup.find_all("div", class_="flex-item")
-            for item in items:
-                elem_nombre = item.find("div", class_="nombre")
-                if not elem_nombre:
-                    continue
-
-                nombre_txt = elem_nombre.get_text(" ", strip=True)
-                sorteo_oficial = identificar_sorteo(nombre_txt)
-
-                if not sorteo_oficial or sorteo_oficial in sorteos_ya_capturados:
-                    continue
-
-                elem_numero = item.find("div", class_="numero")
-                if not elem_numero:
-                    continue
-
-                txt_num = elem_numero.get_text(" ", strip=True)
-                cifra = extraer_cifra_4(txt_num)
-
-                if cifra:
-                    cifra = str(cifra).strip()
-                    if len(cifra) == 4 and cifra.isdigit() and cifra != ANO_ACTUAL:
-                        fecha_corregida = aplicar_candado_horario(
-                            sorteo_oficial, fecha_real_pagina, ahora_col
-                        )
-
-                        if "Astro" in sorteo_oficial:
-                            signo = extraer_signo(item.get_text(" ", strip=True))
-                            if signo:
-                                cifra = f"{cifra}-{signo}"
-                            else:
-                                continue
-
-                        rescatados.append({
-                            "fecha": fecha_corregida,
-                            "sorteo": sorteo_oficial,
-                            "resultado": cifra,
-                        })
-                        sorteos_ya_capturados.add(sorteo_oficial)
-
-    except Exception as e:
-        print(f"[RESCATE GANARCHANCE ERROR] {e}")
+    for url, fecha_forzada in fuentes:
+        try:
+            encontrados = _parsear_ganarchance_url(url, fecha_forzada=fecha_forzada, ahora_col=ahora_col)
+            for item in encontrados:
+                clave = f"{item['fecha']}_{item['sorteo']}"
+                if clave not in claves_ya_capturadas:
+                    rescatados.append(item)
+                    claves_ya_capturadas.add(clave)
+        except Exception as e:
+            print(f"[RESCATE GANARCHANCE WARNING {url}] {e}")
 
     return rescatados
 
