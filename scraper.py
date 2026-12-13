@@ -1,12 +1,7 @@
 # -*- coding: utf-8 -*-
 """
 ALGORITMOM V18 - SCRAPER AUTOMATIZADO DE RESULTADOS COLOMBIA
-Archivo: scraper_sorteos.py
-Actualizacion Optima V18:
-- Candado Horario Anti-Adelanto (UTC-5 Colombia): impide estampar la fecha de hoy
-  sobre sorteos que aun no han jugado a la hora de ejecucion.
-- Tolerancia ampliada de festivos y Semana Santa (+/- 3 dias).
-- Sanitizacion automatica del ano en curso y ordenamiento descendente (arriba lo mas nuevo).
+Archivo: scraper.py
 """
 
 import json
@@ -176,16 +171,13 @@ def obtener_hora_minima_sorteo(sorteo, fecha_dt):
         return (22, 0)
     if "ASTRO LUNA" in s_norm:
         return (20, 30) if (dia_sem == 6 or festivo) else (22, 45)
-    # Loterias principales
     return (22, 25)
 
 
 def aplicar_candado_horario(sorteo, fecha_str, ahora_col):
     """
     Candado Horario Anti-Adelanto:
-    Si el scraper corre antes de que juegue un sorteo hoy (ej. 2:00 PM intentando
-    asignar Valle o Astro Luna a la fecha de hoy), retrocede la fecha al dia anterior
-    valido o retorna None si es invalido.
+    Impide estampar la fecha de hoy sobre sorteos que aun no han jugado.
     """
     try:
         dt_fecha = datetime.strptime(fecha_str, "%Y-%m-%d")
@@ -196,7 +188,6 @@ def aplicar_candado_horario(sorteo, fecha_str, ahora_col):
             h_min, m_min = obtener_hora_minima_sorteo(sorteo, dt_fecha)
             dt_corte = dt_fecha.replace(hour=h_min, minute=m_min, second=0, microsecond=0)
             if ahora_col < dt_corte:
-                # Aun no ha jugado hoy: el resultado visible en la web es del dia anterior
                 dt_prev = dt_fecha - timedelta(days=1)
                 return ajustar_fecha_segun_dia_oficial(sorteo, dt_prev.strftime("%Y-%m-%d"))
 
@@ -218,7 +209,7 @@ def extraer_fecha_de_encabezado_texto(texto):
         if mes_nom in MESES:
             return f"{anio}-{MESES[mes_nom]}-{dia}"
 
-    match_num = re.search(r" (\d{1,2})[/.-](\d{1,2})[/.-](\d{4}) ", texto)
+    match_num = re.search(r"\b(\d{1,2})[/.-](\d{1,2})[/.-](\d{4})\b", texto)
     if match_num:
         dia = match_num.group(1).zfill(2)
         mes = match_num.group(2).zfill(2)
@@ -249,29 +240,34 @@ def identificar_sorteo(texto):
 
 
 def extraer_cifra_4(texto):
-    bloques = re.findall(r" \d{4} ", texto)
-    bloques_validos = [b for b in bloques if b != ANO_ACTUAL]
+    # 1. Eliminar fechas y horas del texto para no confundir el ano en curso con el resultado
+    texto_limpio = re.sub(
+        r"\b\d{1,2}\s*(?:de|del)?\s*[a-záéíóú]+\s*(?:de|del)?\s*\d{4}\b",
+        " ",
+        texto,
+        flags=re.IGNORECASE,
+    )
+    texto_limpio = re.sub(r"\b\d{1,2}[/.-]\d{1,2}[/.-]\d{2,4}\b", " ", texto_limpio)
+    texto_limpio = re.sub(r"\b\d{4}[/.-]\d{1,2}[/.-]\d{1,2}\b", " ", texto_limpio)
+    texto_limpio = re.sub(r"\b\d{1,2}:\d{2}(?::\d{2})?\b", " ", texto_limpio)
+
+    # 2. Buscar bloque continuo de 4 digitos sin espacios alrededor
+    bloques = re.findall(r"\b(\d{4})\b", texto_limpio)
+    bloques_validos = [b.strip() for b in bloques if b.strip() != ANO_ACTUAL]
     if bloques_validos:
         return bloques_validos[0]
 
-    digitos = re.findall(r"\d", texto)
-    if len(digitos) >= 4:
-        cifra_unida = "".join(digitos[:4])
+    # 3. Si los 4 digitos estan separados por etiquetas HTML (ej. "4 8 2 1")
+    match_separados = re.search(r"(?<!\d)(\d)\s+(\d)\s+(\d)\s+(\d)(?!\d)", texto_limpio)
+    if match_separados:
+        cifra_unida = "".join(match_separados.groups())
         if cifra_unida != ANO_ACTUAL:
             return cifra_unida
-        elif len(digitos) >= 8:
-            cifra_secundaria = "".join(digitos[4:8])
-            if cifra_secundaria != ANO_ACTUAL:
-                return cifra_secundaria
 
     return None
 
 
 def ajustar_fecha_segun_dia_oficial(sorteo, fecha_str):
-    """
-    Ajusta la fecha de loterias principales con ventana ampliada de +/- 3 dias
-    para cubrir adelantos pre-festivos y traslados de Semana Santa o puentes.
-    """
     if sorteo in DIAS_OFICIALES_LOTERIAS:
         dias_permitidos = DIAS_OFICIALES_LOTERIAS[sorteo]
         try:
@@ -334,22 +330,36 @@ def extraer_resultados_chancehoy():
                     continue
 
                 txt_tarjeta = t.get_text(" ", strip=True)
-                cifra_4 = extraer_cifra_4(txt_tarjeta)
+                cifra_4 = None
 
-                if cifra_4 and cifra_4 != ANO_ACTUAL:
-                    if "Astro" in sorteo:
-                        signo = extraer_signo(txt_tarjeta)
-                        if signo:
-                            cifra_4 = f"{cifra_4}-{signo}"
-                        else:
-                            continue
+                # Buscar primero en contenedores numericos especificos
+                for sel in ["p.box-post-number", "div.numero", "span.numero", "div.resultado", "strong", "b"]:
+                    elem_num = t.select_one(sel)
+                    if elem_num:
+                        cifra_4 = extraer_cifra_4(elem_num.get_text(" ", strip=True))
+                        if cifra_4:
+                            break
 
-                    resultados.append({
-                        "fecha": fecha_real,
-                        "sorteo": sorteo,
-                        "resultado": cifra_4,
-                    })
-                    sorteos_fecha_procesados.add(clave_procesada)
+                if not cifra_4:
+                    txt_sin_titulo = txt_tarjeta.replace(txt_titulo, " ", 1)
+                    cifra_4 = extraer_cifra_4(txt_sin_titulo)
+
+                if cifra_4:
+                    cifra_4 = str(cifra_4).strip()
+                    if len(cifra_4) == 4 and cifra_4.isdigit() and cifra_4 != ANO_ACTUAL:
+                        if "Astro" in sorteo:
+                            signo = extraer_signo(txt_tarjeta)
+                            if signo:
+                                cifra_4 = f"{cifra_4}-{signo}"
+                            else:
+                                continue
+
+                        resultados.append({
+                            "fecha": fecha_real,
+                            "sorteo": sorteo,
+                            "resultado": cifra_4,
+                        })
+                        sorteos_fecha_procesados.add(clave_procesada)
     except Exception as e:
         print(f"[CHANCEHOY WARNING] {e}")
 
@@ -392,24 +402,26 @@ def rescate_emergencia_ganarchance(resultados_actuales):
                 txt_num = elem_numero.get_text(" ", strip=True)
                 cifra = extraer_cifra_4(txt_num)
 
-                if cifra and cifra != ANO_ACTUAL:
-                    fecha_corregida = aplicar_candado_horario(
-                        sorteo_oficial, fecha_real_pagina, ahora_col
-                    )
+                if cifra:
+                    cifra = str(cifra).strip()
+                    if len(cifra) == 4 and cifra.isdigit() and cifra != ANO_ACTUAL:
+                        fecha_corregida = aplicar_candado_horario(
+                            sorteo_oficial, fecha_real_pagina, ahora_col
+                        )
 
-                    if "Astro" in sorteo_oficial:
-                        signo = extraer_signo(item.get_text(" ", strip=True))
-                        if signo:
-                            cifra = f"{cifra}-{signo}"
-                        else:
-                            continue
+                        if "Astro" in sorteo_oficial:
+                            signo = extraer_signo(item.get_text(" ", strip=True))
+                            if signo:
+                                cifra = f"{cifra}-{signo}"
+                            else:
+                                continue
 
-                    rescatados.append({
-                        "fecha": fecha_corregida,
-                        "sorteo": sorteo_oficial,
-                        "resultado": cifra,
-                    })
-                    sorteos_ya_capturados.add(sorteo_oficial)
+                        rescatados.append({
+                            "fecha": fecha_corregida,
+                            "sorteo": sorteo_oficial,
+                            "resultado": cifra,
+                        })
+                        sorteos_ya_capturados.add(sorteo_oficial)
 
     except Exception as e:
         print(f"[RESCATE GANARCHANCE ERROR] {e}")
@@ -420,10 +432,13 @@ def rescate_emergencia_ganarchance(resultados_actuales):
 def sanitizar_y_limpiar_errados(memoria_dict):
     memoria_limpia = {}
     for clave, item in memoria_dict.items():
-        res = str(item.get("resultado", ""))
-        if res == ANO_ACTUAL or res.startswith(f"{ANO_ACTUAL}-"):
-            print(f"🗑️ Purgando registro corrupto: {item.get('sorteo')} - {item.get('fecha')} -> {res}")
+        res = str(item.get("resultado", "")).strip()
+        num_puro = res.split("-")[0].strip()
+        anio_item = str(item.get("fecha", ""))[:4]
+        if len(num_puro) != 4 or not num_puro.isdigit() or num_puro == ANO_ACTUAL or num_puro == anio_item:
+            print(f"🗑️ Purgando registro corrupto: {item.get('sorteo')} - {item.get('fecha')} -> '{res}'")
             continue
+        item["resultado"] = res
         memoria_limpia[clave] = item
     return memoria_limpia
 
