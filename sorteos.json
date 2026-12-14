@@ -6,8 +6,18 @@
   },
   {
     "fecha": "2026-12-13",
+    "sorteo": "Paisita Noche",
+    "resultado": "2292"
+  },
+  {
+    "fecha": "2026-12-13",
     "sorteo": "Paisita Día",
     "resultado": "4831"
+  },
+  {
+    "fecha": "2026-12-13",
+    "sorteo": "Chontico Noche",
+    "resultado": "8156"
   },
   {
     "fecha": "2026-12-13",
@@ -18,6 +28,16 @@
     "fecha": "2026-12-13",
     "sorteo": "Cafeterito Tarde",
     "resultado": "9311"
+  },
+  {
+    "fecha": "2026-12-13",
+    "sorteo": "Cafeterito Noche",
+    "resultado": "7594"
+  },
+  {
+    "fecha": "2026-12-13",
+    "sorteo": "Astro Luna",
+    "resultado": "4725-SAGITARIO"
   },
   {
     "fecha": "2026-12-12",
