@@ -1,6 +1,11 @@
 [
   {
     "fecha": "2026-12-14",
+    "sorteo": "TOLIMA",
+    "resultado": "3021"
+  },
+  {
+    "fecha": "2026-12-14",
     "sorteo": "Sinuano Día",
     "resultado": "3286"
   },
@@ -21,6 +26,11 @@
   },
   {
     "fecha": "2026-12-14",
+    "sorteo": "Dorado Mañana",
+    "resultado": "0765"
+  },
+  {
+    "fecha": "2026-12-14",
     "sorteo": "Chontico Noche",
     "resultado": "4062"
   },
@@ -36,8 +46,23 @@
   },
   {
     "fecha": "2026-12-14",
+    "sorteo": "Cafeterito Noche",
+    "resultado": "2404"
+  },
+  {
+    "fecha": "2026-12-14",
+    "sorteo": "CUNDINAMARCA",
+    "resultado": "3729"
+  },
+  {
+    "fecha": "2026-12-14",
     "sorteo": "Astro Sol",
     "resultado": "6432-VIRGO"
+  },
+  {
+    "fecha": "2026-12-14",
+    "sorteo": "Astro Luna",
+    "resultado": "9745-ACUARIO"
   },
   {
     "fecha": "2026-12-13",
