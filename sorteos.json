@@ -1,6 +1,11 @@
 [
   {
     "fecha": "2026-12-16",
+    "sorteo": "VALLE",
+    "resultado": "0173"
+  },
+  {
+    "fecha": "2026-12-16",
     "sorteo": "Sinuano Día",
     "resultado": "3222"
   },
@@ -13,6 +18,16 @@
     "fecha": "2026-12-16",
     "sorteo": "Paisita Día",
     "resultado": "4700"
+  },
+  {
+    "fecha": "2026-12-16",
+    "sorteo": "META",
+    "resultado": "3192"
+  },
+  {
+    "fecha": "2026-12-16",
+    "sorteo": "MANIZALES",
+    "resultado": "7421"
   },
   {
     "fecha": "2026-12-16",
