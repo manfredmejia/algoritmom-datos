@@ -6,6 +6,16 @@
   },
   {
     "fecha": "2026-12-18",
+    "sorteo": "SANTANDER",
+    "resultado": "0204"
+  },
+  {
+    "fecha": "2026-12-18",
+    "sorteo": "RISARALDA",
+    "resultado": "0790"
+  },
+  {
+    "fecha": "2026-12-18",
     "sorteo": "Paisita Noche",
     "resultado": "5115"
   },
@@ -13,6 +23,11 @@
     "fecha": "2026-12-18",
     "sorteo": "Paisita Día",
     "resultado": "0175"
+  },
+  {
+    "fecha": "2026-12-18",
+    "sorteo": "MEDELLIN",
+    "resultado": "2116"
   },
   {
     "fecha": "2026-12-18",
