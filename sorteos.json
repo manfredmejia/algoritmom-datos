@@ -1,5 +1,40 @@
 [
   {
+    "fecha": "2026-12-19",
+    "sorteo": "Sinuano Día",
+    "resultado": "3851"
+  },
+  {
+    "fecha": "2026-12-19",
+    "sorteo": "Paisita Noche",
+    "resultado": "2687"
+  },
+  {
+    "fecha": "2026-12-19",
+    "sorteo": "Paisita Día",
+    "resultado": "2671"
+  },
+  {
+    "fecha": "2026-12-19",
+    "sorteo": "Dorado Tarde",
+    "resultado": "9719"
+  },
+  {
+    "fecha": "2026-12-19",
+    "sorteo": "Chontico Día",
+    "resultado": "5932"
+  },
+  {
+    "fecha": "2026-12-19",
+    "sorteo": "Cafeterito Tarde",
+    "resultado": "5657"
+  },
+  {
+    "fecha": "2026-12-19",
+    "sorteo": "Astro Sol",
+    "resultado": "9399-VIRGO"
+  },
+  {
     "fecha": "2026-12-18",
     "sorteo": "Sinuano Día",
     "resultado": "4819"
@@ -36,6 +71,11 @@
   },
   {
     "fecha": "2026-12-18",
+    "sorteo": "Dorado Mañana",
+    "resultado": "0288"
+  },
+  {
+    "fecha": "2026-12-18",
     "sorteo": "Chontico Noche",
     "resultado": "0313"
   },
@@ -51,8 +91,18 @@
   },
   {
     "fecha": "2026-12-18",
+    "sorteo": "Cafeterito Noche",
+    "resultado": "5127"
+  },
+  {
+    "fecha": "2026-12-18",
     "sorteo": "Astro Sol",
     "resultado": "9914-GEMINIS"
+  },
+  {
+    "fecha": "2026-12-18",
+    "sorteo": "Astro Luna",
+    "resultado": "5387-ACUARIO"
   },
   {
     "fecha": "2026-12-17",
