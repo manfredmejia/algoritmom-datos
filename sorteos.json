@@ -21,6 +21,16 @@
   },
   {
     "fecha": "2026-12-19",
+    "sorteo": "Dorado Mañana",
+    "resultado": "0288"
+  },
+  {
+    "fecha": "2026-12-19",
+    "sorteo": "Chontico Noche",
+    "resultado": "6579"
+  },
+  {
+    "fecha": "2026-12-19",
     "sorteo": "Chontico Día",
     "resultado": "5932"
   },
@@ -31,8 +41,28 @@
   },
   {
     "fecha": "2026-12-19",
+    "sorteo": "Cafeterito Noche",
+    "resultado": "7732"
+  },
+  {
+    "fecha": "2026-12-19",
+    "sorteo": "CAUCA",
+    "resultado": "1797"
+  },
+  {
+    "fecha": "2026-12-19",
+    "sorteo": "BOYACA",
+    "resultado": "4406"
+  },
+  {
+    "fecha": "2026-12-19",
     "sorteo": "Astro Sol",
     "resultado": "9399-VIRGO"
+  },
+  {
+    "fecha": "2026-12-19",
+    "sorteo": "Astro Luna",
+    "resultado": "5379-ARIES"
   },
   {
     "fecha": "2026-12-18",
