@@ -51,6 +51,11 @@
   },
   {
     "fecha": "2026-12-21",
+    "sorteo": "CUNDINAMARCA",
+    "resultado": "6222"
+  },
+  {
+    "fecha": "2026-12-21",
     "sorteo": "Astro Sol",
     "resultado": "4460-SAGITARIO"
   },
