@@ -21,6 +21,11 @@
   },
   {
     "fecha": "2026-12-24",
+    "sorteo": "Dorado Mañana",
+    "resultado": "7883"
+  },
+  {
+    "fecha": "2026-12-24",
     "sorteo": "Chontico Noche",
     "resultado": "7547"
   },
@@ -38,6 +43,11 @@
     "fecha": "2026-12-24",
     "sorteo": "Cafeterito Noche",
     "resultado": "1999"
+  },
+  {
+    "fecha": "2026-12-24",
+    "sorteo": "BOGOTA",
+    "resultado": "5142"
   },
   {
     "fecha": "2026-12-24",
@@ -352,12 +362,12 @@
   {
     "fecha": "2026-12-18",
     "sorteo": "SANTANDER",
-    "resultado": "0204"
+    "resultado": "4262"
   },
   {
     "fecha": "2026-12-18",
     "sorteo": "RISARALDA",
-    "resultado": "0790"
+    "resultado": "6540"
   },
   {
     "fecha": "2026-12-18",
