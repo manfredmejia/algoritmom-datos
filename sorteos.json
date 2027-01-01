@@ -21,6 +21,16 @@
   },
   {
     "fecha": "2026-12-31",
+    "sorteo": "Dorado Mañana",
+    "resultado": "6327"
+  },
+  {
+    "fecha": "2026-12-31",
+    "sorteo": "Chontico Noche",
+    "resultado": "2622"
+  },
+  {
+    "fecha": "2026-12-31",
     "sorteo": "Chontico Día",
     "resultado": "2804"
   },
@@ -31,8 +41,23 @@
   },
   {
     "fecha": "2026-12-31",
+    "sorteo": "Cafeterito Noche",
+    "resultado": "3797"
+  },
+  {
+    "fecha": "2026-12-31",
+    "sorteo": "BOGOTA",
+    "resultado": "5132"
+  },
+  {
+    "fecha": "2026-12-31",
     "sorteo": "Astro Sol",
     "resultado": "3732-LEO"
+  },
+  {
+    "fecha": "2026-12-31",
+    "sorteo": "Astro Luna",
+    "resultado": "7410-CAPRICORNIO"
   },
   {
     "fecha": "2026-12-30",
@@ -273,6 +298,16 @@
     "fecha": "2026-12-26",
     "sorteo": "Sinuano Día",
     "resultado": "8519"
+  },
+  {
+    "fecha": "2026-12-26",
+    "sorteo": "SANTANDER",
+    "resultado": "3827"
+  },
+  {
+    "fecha": "2026-12-26",
+    "sorteo": "RISARALDA",
+    "resultado": "1405"
   },
   {
     "fecha": "2026-12-26",
