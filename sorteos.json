@@ -1,5 +1,45 @@
 [
   {
+    "fecha": "2027-01-01",
+    "sorteo": "Sinuano Día",
+    "resultado": "1615"
+  },
+  {
+    "fecha": "2027-01-01",
+    "sorteo": "Paisita Noche",
+    "resultado": "9282"
+  },
+  {
+    "fecha": "2027-01-01",
+    "sorteo": "Paisita Día",
+    "resultado": "9974"
+  },
+  {
+    "fecha": "2027-01-01",
+    "sorteo": "Chontico Noche",
+    "resultado": "2622"
+  },
+  {
+    "fecha": "2027-01-01",
+    "sorteo": "Chontico Día",
+    "resultado": "9280"
+  },
+  {
+    "fecha": "2027-01-01",
+    "sorteo": "Cafeterito Tarde",
+    "resultado": "2294"
+  },
+  {
+    "fecha": "2027-01-01",
+    "sorteo": "Cafeterito Noche",
+    "resultado": "0380"
+  },
+  {
+    "fecha": "2027-01-01",
+    "sorteo": "Astro Luna",
+    "resultado": "2804-CAPRICORNIO"
+  },
+  {
     "fecha": "2026-12-31",
     "sorteo": "Sinuano Día",
     "resultado": "1615"
